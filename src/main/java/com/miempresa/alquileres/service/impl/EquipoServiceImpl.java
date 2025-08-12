@@ -1,6 +1,5 @@
 package com.miempresa.alquileres.service.impl;
 
-import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
@@ -23,10 +22,20 @@ public class EquipoServiceImpl implements EquipoService {
     }
 
     @Override
+    public void guardar(Equipo equipo){
+        equipoRepository.save(equipo);
+    }
+
+    @Override
     public List<Equipo> obtenerPorEmpresa(Long empresaId){
         return equipoRepository.findByEmpresaId(empresaId);
     }
 
+    @Override
+    public List<Equipo> obtenerPorProveedor(Long proveedorId){
+        return equipoRepository.findByProveedorId(proveedorId);
+    }    
+    
  @Override
 public List<Equipo> buscarUniversal(String campo, String operador, String valor) {
     return switch (campo) {
@@ -34,11 +43,9 @@ public List<Equipo> buscarUniversal(String campo, String operador, String valor)
             equipoRepository.findByTipo(valor) :
             operador.equals("contiene") ? equipoRepository.findByTipoContaining(valor) : List.of();
 
-        case "estado" -> equipoRepository.findByEstado(Boolean.valueOf(valor));
-
-        case "referencia" -> operador.equals("=") ? 
-            equipoRepository.findByReferencia(valor) :
-            operador.equals("contiene") ? equipoRepository.findByReferenciaContaining(valor) : List.of();
+        case "estado" -> operador.equals("=") ? 
+            equipoRepository.findByEstado(valor) :
+            operador.equals("contiene") ? equipoRepository.findByEstadoContaining(valor) : List.of();
 
         case "serial" -> operador.equals("=") ? 
             equipoRepository.findBySerial(valor) :
@@ -47,10 +54,6 @@ public List<Equipo> buscarUniversal(String campo, String operador, String valor)
         case "placa" -> operador.equals("=") ? 
             equipoRepository.findByPlaca(valor) :
             operador.equals("contiene") ? equipoRepository.findByPlacaContaining(valor) : List.of();
-
-        case "placaDeProveedor" -> operador.equals("=") ? 
-            equipoRepository.findByPlacaDeProveedor(valor) :
-            operador.equals("contiene") ? equipoRepository.findByPlacaDeProveedorContaining(valor) : List.of();
 
         case "fechaDeAdquisicion" -> {
             try {
@@ -66,17 +69,8 @@ public List<Equipo> buscarUniversal(String campo, String operador, String valor)
             operador.equals("contiene") ? equipoRepository.findByModalidadDeAdquisicionContaining(valor) : List.of();
 
         case "serialRemisionDePoveedor" -> operador.equals("=") ? 
-            equipoRepository.findBySerialRemisionDePoveedor(valor) :
-            operador.equals("contiene") ? equipoRepository.findBySerialRemisionDePoveedorContaining(valor) : List.of();
-
-        case "costoDeAlquilerDeProveedor" -> {
-            try {
-                BigDecimal costo = new BigDecimal(valor);
-                yield equipoRepository.findByCostoDeAlquilerDeProveedor(costo);
-            } catch (Exception e) {
-                yield List.of();
-            }
-        }
+            equipoRepository.findByRemisionDeProveedor(valor) :
+            operador.equals("contiene") ? equipoRepository.findByRemisionDeProveedorContaining(valor) : List.of();
 
         default -> List.of();
     };
